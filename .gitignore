@@ -1,0 +1,17 @@
+# Secrets (never push)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Django
+media/
+staticfiles/
+db.sqlite3
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
