@@ -7,6 +7,48 @@ from django.views.decorators.http import require_POST
 from .models import Category, Product, Testimonial
 
 
+def _clean_cart_data(request):
+    """Return a safe product-ID-to-quantity cart dictionary."""
+    raw_cart = request.session.get("cart", {})
+
+    if not isinstance(raw_cart, dict):
+        return {}
+
+    cleaned = {}
+
+    for product_id, quantity in raw_cart.items():
+        try:
+            product_id = str(int(product_id))
+            quantity = max(1, min(int(quantity), 99))
+        except (TypeError, ValueError):
+            continue
+
+        cleaned[product_id] = quantity
+
+    return cleaned
+
+
+def _clean_wishlist_data(request):
+    """Return unique, valid product IDs from the session wishlist."""
+    raw_wishlist = request.session.get("wishlist", [])
+
+    if not isinstance(raw_wishlist, list):
+        return []
+
+    cleaned = []
+
+    for product_id in raw_wishlist:
+        try:
+            product_id = str(int(product_id))
+        except (TypeError, ValueError):
+            continue
+
+        if product_id not in cleaned:
+            cleaned.append(product_id)
+
+    return cleaned
+
+
 def home(request):
     context = {
         "categories": Category.objects.all(),
@@ -17,6 +59,7 @@ def home(request):
         ),
         "testimonials": Testimonial.objects.all()[:6],
     }
+
     return render(request, "shop/home.html", context)
 
 
@@ -32,7 +75,8 @@ def product_list(request, category_slug=None):
 
     if category_slug:
         selected_category = get_object_or_404(
-            Category, slug=category_slug
+            Category,
+            slug=category_slug
         )
         products = products.filter(category=selected_category)
 
@@ -62,15 +106,22 @@ def product_detail(request, slug):
         in_stock=True,
     )
 
+    main_image = (
+        product.images.filter(is_main=True).first()
+        or product.images.first()
+    )
+
     context = {
         "categories": Category.objects.all(),
         "product": product,
+        "main_image": main_image,
         "related_products": (
             Product.objects.filter(
                 category=product.category,
                 in_stock=True,
             )
             .exclude(pk=product.pk)
+            .select_related("category")
             .prefetch_related("images")[:4]
         ),
     }
@@ -78,39 +129,46 @@ def product_detail(request, slug):
     return render(request, "shop/product_detail.html", context)
 
 
+@require_POST
 def add_to_cart(request, product_id):
-    if request.method != "POST":
-        return redirect("shop:product_list")
-
     product = get_object_or_404(
-        Product, pk=product_id, in_stock=True
+        Product,
+        pk=product_id,
+        in_stock=True,
     )
 
-    cart = request.session.get("cart", {})
-    product_id = str(product.id)
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
 
-    quantity = int(request.POST.get("quantity", 1))
     quantity = max(1, min(quantity, 99))
 
-    cart[product_id] = cart.get(product_id, 0) + quantity
-    cart[product_id] = min(cart[product_id], 99)
+    cart_data = _clean_cart_data(request)
+    product_id = str(product.id)
 
-    request.session["cart"] = cart
+    cart_data[product_id] = min(
+        cart_data.get(product_id, 0) + quantity,
+        99,
+    )
+
+    request.session["cart"] = cart_data
     request.session.modified = True
 
-    messages.success(request, f"{product.name} added to your cart.")
+    messages.success(
+        request,
+        f"{product.name} added to your cart."
+    )
 
-    return redirect(request.POST.get("next") or "shop:cart")
+    return redirect("shop:cart")
 
 
+@require_POST
 def remove_from_cart(request, product_id):
-    if request.method != "POST":
-        return redirect("shop:cart")
+    cart_data = _clean_cart_data(request)
+    cart_data.pop(str(product_id), None)
 
-    cart = request.session.get("cart", {})
-    cart.pop(str(product_id), None)
-
-    request.session["cart"] = cart
+    request.session["cart"] = cart_data
     request.session.modified = True
 
     messages.success(request, "Product removed from your cart.")
@@ -118,36 +176,40 @@ def remove_from_cart(request, product_id):
     return redirect("shop:cart")
 
 
+@require_POST
 def update_cart(request, product_id):
-    if request.method != "POST":
-        return redirect("shop:cart")
-
-    cart = request.session.get("cart", {})
+    cart_data = _clean_cart_data(request)
     product_id = str(product_id)
 
-    if product_id in cart:
+    if product_id in cart_data:
         try:
             quantity = int(request.POST.get("quantity", 1))
         except (TypeError, ValueError):
             quantity = 1
 
         if quantity <= 0:
-            cart.pop(product_id, None)
+            cart_data.pop(product_id, None)
         else:
-            cart[product_id] = min(quantity, 99)
+            cart_data[product_id] = min(quantity, 99)
 
-    request.session["cart"] = cart
+    request.session["cart"] = cart_data
     request.session.modified = True
 
     return redirect("shop:cart")
 
 
 def cart(request):
-    cart_data = request.session.get("cart", {})
-    products = Product.objects.filter(
-        id__in=cart_data.keys(),
-        in_stock=True
-    ).prefetch_related("images")
+    cart_data = _clean_cart_data(request)
+
+    request.session["cart"] = cart_data
+
+    products = (
+        Product.objects.filter(
+            id__in=cart_data.keys(),
+            in_stock=True,
+        )
+        .prefetch_related("images")
+    )
 
     items = []
     total = 0
@@ -172,32 +234,36 @@ def cart(request):
 @require_POST
 def toggle_wishlist(request, product_id):
     product = get_object_or_404(
-        Product, pk=product_id, in_stock=True
+        Product,
+        pk=product_id,
+        in_stock=True,
     )
 
-    wishlist = request.session.get("wishlist", [])
+    wishlist_data = _clean_wishlist_data(request)
     product_id = str(product.id)
 
-    if product_id in wishlist:
-        wishlist.remove(product_id)
+    if product_id in wishlist_data:
+        wishlist_data.remove(product_id)
         messages.info(request, "Product removed from your wishlist.")
     else:
-        wishlist.append(product_id)
+        wishlist_data.append(product_id)
         messages.success(request, "Product saved to your wishlist.")
 
-    request.session["wishlist"] = wishlist
+    request.session["wishlist"] = wishlist_data
     request.session.modified = True
 
-    return redirect(request.POST.get("next") or "shop:wishlist")
+    return redirect("shop:wishlist")
 
 
 def wishlist(request):
-    wishlist_ids = request.session.get("wishlist", [])
+    wishlist_ids = _clean_wishlist_data(request)
+
+    request.session["wishlist"] = wishlist_ids
 
     products = (
         Product.objects.filter(
             id__in=wishlist_ids,
-            in_stock=True
+            in_stock=True,
         )
         .select_related("category")
         .prefetch_related("images")
