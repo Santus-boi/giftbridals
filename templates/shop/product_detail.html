@@ -1,207 +1,232 @@
 
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ product.name }} | Gift Bridals{% endblock %}
 
 {% block content %}
 
-<section class="gb-section">
-    <div class="container">
+<section class="container py-5">
 
-        <nav aria-label="breadcrumb" class="mb-4">
+    <div class="mb-4">
+        <a href="{% url 'shop:product_list' %}" class="text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Continue Shopping
+        </a>
+    </div>
 
-            <ol class="breadcrumb">
+    <div class="row g-4 g-lg-5">
 
-                <li class="breadcrumb-item">
-                    <a href="{% url 'shop:home' %}">Home</a>
-                </li>
+        <!-- Product images -->
+        <div class="col-lg-6">
 
-                <li class="breadcrumb-item">
-                    <a href="{% url 'shop:product_list' %}">
-                        Collections
-                    </a>
-                </li>
+            <div class="gb-product-gallery">
 
-                <li class="breadcrumb-item active">
-                    {{ product.name }}
-                </li>
-
-            </ol>
-
-        </nav>
-
-        <div class="row g-5 align-items-start">
-
-            <div class="col-lg-6">
-
-                <div class="gb-product-gallery">
-
-                    {% with main_image=product.images.first %}
-
-                        {% if main_image %}
-                            <img
-                                src="{{ main_image.image.url }}"
-                                alt="{{ product.name }}"
-                                class="gb-product-main-image"
-                            >
-                        {% else %}
-                            <div class="gb-ph gb-product-placeholder">
-                                <i class="bi bi-image"></i>
-                            </div>
-                        {% endif %}
-
-                    {% endwith %}
-
-                    {% if product.images.all %}
-
-                        <div class="row g-2 mt-2">
-
-                            {% for image in product.images.all %}
-
-                                <div class="col-3">
-
+                {% with main_image=product.images.all %}
+                    {% if main_image %}
+                        {% for image in main_image %}
+                            {% if image.is_main %}
+                                <div class="gb-product-main-image">
                                     <img
                                         src="{{ image.image.url }}"
                                         alt="{{ product.name }}"
-                                        class="gb-product-thumbnail"
+                                        onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
                                     >
-
+                                    <div class="gb-image-fallback" hidden>
+                                        <i class="bi bi-image"></i>
+                                        <span>Image unavailable</span>
+                                    </div>
                                 </div>
+                            {% endif %}
+                        {% endfor %}
 
-                            {% endfor %}
-
-                        </div>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-            <div class="col-lg-6">
-
-                <small class="text-uppercase gb-product-category">
-                    {{ product.category.name }}
-                </small>
-
-                <h1 class="gb-product-title mt-2">
-                    {{ product.name }}
-                </h1>
-
-                <p class="gb-product-price">
-
-                    &#8358;{{ product.price|floatformat:"0g" }}
-
-                    {% if product.old_price %}
-                        <s>&#8358;{{ product.old_price|floatformat:"0g" }}</s>
-                    {% endif %}
-
-                </p>
-
-                <hr>
-
-                <h5>Product Description</h5>
-
-                <p class="text-muted">
-
-                    {% if product.description %}
-                        {{ product.description|linebreaksbr }}
+                        {% if not product.images.all %}
+                            <div class="gb-product-main-image">
+                                <div class="gb-image-fallback">
+                                    <i class="bi bi-image"></i>
+                                    <span>No product image</span>
+                                </div>
+                            </div>
+                        {% endif %}
                     {% else %}
-                        Contact us for more information about this product.
+                        <div class="gb-product-main-image">
+                            <div class="gb-image-fallback">
+                                <i class="bi bi-image"></i>
+                                <span>No product image</span>
+                            </div>
+                        </div>
                     {% endif %}
+                {% endwith %}
 
-                </p>
-
-                <p class="text-success">
-                    <i class="bi bi-check-circle-fill"></i>
-                    Available for order
-                </p>
-
-                <a
-                    href="https://wa.me/2348145669915?text=Hello%20Gift%20Bridals%2C%20I%20am%20interested%20in%20{{ product.name|urlencode }}"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn gb-btn btn-lg w-100 mt-3"
-                >
-                    <i class="bi bi-whatsapp"></i>
-                    Order on WhatsApp
-                </a>
-
-                <p class="small text-muted mt-3">
-                    Contact us to confirm availability, delivery and payment details.
-                </p>
+                {% if product.images.all %}
+                    <div class="gb-product-thumbnails">
+                        {% for image in product.images.all %}
+                            <div class="gb-product-thumbnail">
+                                <img
+                                    src="{{ image.image.url }}"
+                                    alt="{{ product.name }}"
+                                    onerror="this.style.opacity='0.2';"
+                                >
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
 
             </div>
-
         </div>
 
-    </div>
-</section>
+        <!-- Product information -->
+        <div class="col-lg-6">
 
-{% if related_products %}
+            {% if product.category %}
+                <p class="text-muted mb-2">{{ product.category.name }}</p>
+            {% endif %}
 
-<section class="gb-section gb-alt">
+            <h1 class="mb-3">{{ product.name }}</h1>
 
-    <div class="container">
+            <div class="gb-product-detail-price mb-3">
+                <span class="fw-bold fs-4">₦{{ product.price|floatformat:2 }}</span>
 
-        <h2 class="gb-title">You May Also Like</h2>
+                {% if product.old_price %}
+                    <del class="text-muted ms-2">
+                        ₦{{ product.old_price|floatformat:2 }}
+                    </del>
+                {% endif %}
+            </div>
 
-        <div class="row g-4">
+            {% if product.in_stock %}
+                <p class="text-success mb-3">
+                    <i class="bi bi-check-circle-fill"></i> In Stock
+                </p>
+            {% else %}
+                <p class="text-danger mb-3">
+                    <i class="bi bi-x-circle-fill"></i> Out of Stock
+                </p>
+            {% endif %}
 
-            {% for p in related_products %}
+            <div class="gb-product-description mb-4">
+                {{ product.description|linebreaks }}
+            </div>
 
-                <div class="col-6 col-md-3">
+            {% if product.in_stock %}
 
-                    <div class="gb-card">
+                <div class="gb-detail-actions">
 
-                        <a
-                            href="{% url 'shop:product_detail' p.slug %}"
-                            class="gb-img"
+                    <form method="POST"
+                          action="{% url 'shop:add_to_cart' product.id %}">
+                        {% csrf_token %}
+
+                        <label for="detail-quantity" class="form-label">
+                            Quantity
+                        </label>
+
+                        <input
+                            id="detail-quantity"
+                            type="number"
+                            name="quantity"
+                            min="1"
+                            max="99"
+                            value="1"
+                            class="form-control mb-3"
+                            required
                         >
 
-                            {% with img=p.images.first %}
+                        <button type="submit"
+                                class="btn gb-add-cart gb-detail-cart">
+                            <i class="bi bi-bag-plus"></i>
+                            Add to Cart
+                        </button>
+                    </form>
 
-                                {% if img %}
-                                    <img src="{{ img.image.url }}" alt="{{ p.name }}">
-                                {% else %}
-                                    <div class="gb-ph">
-                                        <i class="bi bi-image"></i>
-                                    </div>
-                                {% endif %}
+                    <form method="POST"
+                          action="{% url 'shop:toggle_wishlist' product.id %}">
+                        {% csrf_token %}
 
-                            {% endwith %}
-
-                        </a>
-
-                        <div class="p-3">
-
-                            <h6>{{ p.name }}</h6>
-
-                            <p class="gb-price">
-                                &#8358;{{ p.price|floatformat:"0g" }}
-                            </p>
-
-                            <a
-                                href="{% url 'shop:product_detail' p.slug %}"
-                                class="btn gb-btn btn-sm w-100"
-                            >
-                                View Product
-                            </a>
-
-                        </div>
-
-                    </div>
+                        <button type="submit"
+                                class="btn gb-detail-wishlist">
+                            <i class="bi bi-heart"></i>
+                            Save to Wishlist
+                        </button>
+                    </form>
 
                 </div>
 
-            {% endfor %}
+            {% endif %}
+
+            {% if product.in_stock %}
+                <div class="mt-4">
+                    <a
+                        href="https://wa.me/?text={{ 'Hello, I am interested in '|urlencode }}{{ product.name|urlencode }}{{ ' - '|urlencode }}{{ request.build_absolute_uri|urlencode }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-outline-success"
+                    >
+                        <i class="bi bi-whatsapp"></i>
+                        Enquire on WhatsApp
+                    </a>
+                </div>
+            {% endif %}
 
         </div>
-
     </div>
 
-</section>
+    <!-- Related products -->
+    {% if related_products %}
+        <section class="mt-5 pt-4">
+            <h2 class="mb-4">You May Also Like</h2>
 
-{% endif %}
+            <div class="row g-3">
+                {% for related in related_products %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="gb-card h-100">
+
+                            <a href="{% url 'shop:product_detail' related.slug %}"
+                               class="text-decoration-none">
+
+                                {% with related_image=related.images.all|first %}
+                                    {% if related_image %}
+                                        <div class="gb-img">
+                                            <img
+                                                src="{{ related_image.image.url }}"
+                                                alt="{{ related.name }}"
+                                                onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
+                                            >
+                                            <div class="gb-image-fallback" hidden>
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="gb-img">
+                                            <div class="gb-image-fallback">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+
+                                <div class="p-3">
+                                    <h6>{{ related.name }}</h6>
+                                    <strong>₦{{ related.price|floatformat:2 }}</strong>
+                                </div>
+                            </a>
+
+                            <div class="px-3 pb-3">
+                                <form method="POST"
+                                      action="{% url 'shop:add_to_cart' related.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn gb-add-cart w-100">
+                                        <i class="bi bi-bag-plus"></i> Add to Cart
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+</section>
 
 {% endblock %}
