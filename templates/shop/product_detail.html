@@ -5,7 +5,6 @@
 {% block title %}{{ product.name }} | Gift Bridals{% endblock %}
 
 {% block content %}
-
 <section class="container py-5">
 
     <div class="mb-4">
@@ -16,40 +15,60 @@
 
     <div class="row g-4 g-lg-5">
 
-        <!-- Product images -->
+        <!-- PRODUCT GALLERY -->
         <div class="col-lg-6">
             <div class="gb-product-gallery">
 
-                <div class="gb-product-main-image">
+                <div class="gb-gallery-stage">
+
                     {% if main_image %}
                         <img
+                            id="gbMainProductImage"
                             src="{{ main_image.image.url }}"
                             alt="{{ product.name }}"
-                            onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
+                            class="gb-gallery-main-image"
                         >
-                        <div class="gb-image-fallback" hidden>
-                            <i class="bi bi-image"></i>
-                            <span>Image unavailable</span>
-                        </div>
                     {% else %}
                         <div class="gb-image-fallback">
                             <i class="bi bi-image"></i>
                             <span>No product image</span>
                         </div>
                     {% endif %}
+
+                    {% if product.images.count > 1 %}
+                        <button type="button"
+                                class="gb-gallery-arrow gb-gallery-prev"
+                                id="gbGalleryPrev"
+                                aria-label="Previous image">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+
+                        <button type="button"
+                                class="gb-gallery-arrow gb-gallery-next"
+                                id="gbGalleryNext"
+                                aria-label="Next image">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    {% endif %}
+
+                    <div class="gb-gallery-counter" id="gbGalleryCounter"></div>
                 </div>
 
                 {% if product.images.all %}
-                    <div class="gb-product-thumbnails">
+                    <div class="gb-product-thumbnails" id="gbProductThumbnails">
                         {% for image in product.images.all %}
-                            <div class="gb-product-thumbnail">
+                            <button
+                                type="button"
+                                class="gb-product-thumbnail"
+                                data-image-url="{{ image.image.url }}"
+                                aria-label="View product image {{ forloop.counter }}"
+                            >
                                 <img
                                     src="{{ image.image.url }}"
-                                    alt="{{ product.name }}"
+                                    alt="{{ product.name }} image {{ forloop.counter }}"
                                     loading="lazy"
-                                    onerror="this.style.opacity='0.2';"
                                 >
-                            </div>
+                            </button>
                         {% endfor %}
                     </div>
                 {% endif %}
@@ -57,7 +76,7 @@
             </div>
         </div>
 
-        <!-- Product information -->
+        <!-- PRODUCT INFORMATION -->
         <div class="col-lg-6">
 
             {% if product.category %}
@@ -150,7 +169,7 @@
         </div>
     </div>
 
-    <!-- Related products -->
+    <!-- RELATED PRODUCTS -->
     {% if related_products %}
         <section class="mt-5 pt-4">
             <h2 class="mb-4">You May Also Like</h2>
@@ -170,11 +189,7 @@
                                                 src="{{ related_image.image.url }}"
                                                 alt="{{ related.name }}"
                                                 loading="lazy"
-                                                onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
                                             >
-                                            <div class="gb-image-fallback" hidden>
-                                                <i class="bi bi-image"></i>
-                                            </div>
                                         </div>
                                     {% else %}
                                         <div class="gb-img">
@@ -212,5 +227,79 @@
     {% endif %}
 
 </section>
+{% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const mainImage = document.getElementById("gbMainProductImage");
+    const thumbnails = Array.from(
+        document.querySelectorAll("#gbProductThumbnails .gb-product-thumbnail")
+    );
+
+    const previousButton = document.getElementById("gbGalleryPrev");
+    const nextButton = document.getElementById("gbGalleryNext");
+    const counter = document.getElementById("gbGalleryCounter");
+
+    if (!mainImage || thumbnails.length === 0) return;
+
+    let currentIndex = thumbnails.findIndex(
+        thumbnail => thumbnail.dataset.imageUrl === mainImage.src
+    );
+
+    if (currentIndex < 0) currentIndex = 0;
+
+    function showImage(index) {
+        currentIndex = (index + thumbnails.length) % thumbnails.length;
+
+        const selected = thumbnails[currentIndex];
+
+        mainImage.src = selected.dataset.imageUrl;
+        mainImage.alt = selected.querySelector("img").alt;
+
+        thumbnails.forEach((thumbnail, i) => {
+            thumbnail.classList.toggle("active", i === currentIndex);
+            thumbnail.setAttribute(
+                "aria-pressed",
+                i === currentIndex ? "true" : "false"
+            );
+        });
+
+        if (counter) {
+            counter.textContent =
+                (currentIndex + 1) + " / " + thumbnails.length;
+        }
+    }
+
+    thumbnails.forEach((thumbnail, index) => {
+        thumbnail.addEventListener("click", function () {
+            showImage(index);
+        });
+    });
+
+    if (previousButton) {
+        previousButton.addEventListener("click", function () {
+            showImage(currentIndex - 1);
+        });
+    }
+
+    if (nextButton) {
+        nextButton.addEventListener("click", function () {
+            showImage(currentIndex + 1);
+        });
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") {
+            showImage(currentIndex - 1);
+        }
+
+        if (event.key === "ArrowRight") {
+            showImage(currentIndex + 1);
+        }
+    });
+
+    showImage(currentIndex);
+});
+</script>
 {% endblock %}
