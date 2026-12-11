@@ -1,4 +1,4 @@
-
+from urllib.parse import quote
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.contrib import messages
@@ -198,6 +198,7 @@ def update_cart(request, product_id):
     return redirect("shop:cart")
 
 
+
 def cart(request):
     cart_data = _clean_cart_data(request)
     request.session["cart"] = cart_data
@@ -225,7 +226,6 @@ def cart(request):
             "subtotal": subtotal,
         })
 
-    # Show featured products that are not already in the cart.
     featured_products = (
         Product.objects.filter(
             featured=True,
@@ -236,10 +236,54 @@ def cart(request):
         .prefetch_related("images")[:8]
     )
 
+    # Build a WhatsApp message using the actual cart contents.
+    whatsapp_url = ""
+
+    if items:
+        message_lines = [
+            "Hello Gift Bridals!",
+            "",
+            "I would like to place an order for the following products:",
+            "",
+        ]
+
+        for index, item in enumerate(items, start=1):
+            product = item["product"]
+            quantity = item["quantity"]
+            subtotal = item["subtotal"]
+
+            message_lines.extend([
+                f"{index}. {product.name}",
+                f"   Quantity: {quantity}",
+                f"   Unit price: NGN {product.price:,.2f}",
+                f"   Subtotal: NGN {subtotal:,.2f}",
+                "",
+            ])
+
+        message_lines.extend([
+            "--------------------------------",
+            f"ORDER TOTAL: NGN {total:,.2f}",
+            "--------------------------------",
+            "",
+            "Please confirm product availability and delivery charges.",
+            "",
+            "I will provide my delivery details after confirmation.",
+            "",
+            "Thank you!",
+        ])
+
+        whatsapp_message = "\n".join(message_lines)
+
+        whatsapp_url = (
+            "https://wa.me/2348145669915?text="
+            + quote(whatsapp_message, safe="")
+        )
+
     context = {
         "items": items,
         "total": total,
         "featured_products": featured_products,
+        "whatsapp_url": whatsapp_url,
     }
 
     return render(request, "shop/cart.html", context)
