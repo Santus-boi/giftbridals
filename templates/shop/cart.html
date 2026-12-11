@@ -5,6 +5,232 @@
 
 {% block content %}
 
+<style>
+.gb-cart-page {
+    padding: 35px 0 60px;
+}
+
+.gb-cart-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.gb-cart-image {
+    width: 115px;
+    height: 125px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f7f4f5;
+}
+
+.gb-cart-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gb-cart-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.gb-cart-info h5 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.gb-cart-info .gb-price {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.gb-quantity-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.gb-quantity-form input {
+    width: 65px;
+    min-height: 36px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+.gb-update-btn {
+    background: #292929;
+    color: #fff;
+}
+
+.gb-update-btn:hover {
+    background: #555;
+    color: #fff;
+}
+
+.gb-remove-btn {
+    border: none;
+    background: transparent;
+    color: #b32635;
+    padding: 7px;
+    font-size: 13px;
+}
+
+.gb-cart-summary {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 24px;
+    position: sticky;
+    top: 20px;
+}
+
+.gb-cart-summary h4 {
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.gb-summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.gb-summary-total {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.gb-checkout-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    background: #292929;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.gb-checkout-btn:hover {
+    background: #555;
+    color: #fff;
+}
+
+.gb-whatsapp-checkout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    background: #168b4b;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.gb-whatsapp-checkout:hover {
+    background: #116e3b;
+    color: #fff;
+}
+
+.gb-cart-note {
+    background: #faf7f8;
+    border-radius: 8px;
+    padding: 13px;
+    font-size: 12px;
+    color: #666;
+    line-height: 1.6;
+}
+
+.gb-empty-state {
+    text-align: center;
+    padding: 65px 15px;
+}
+
+.gb-empty-state > i {
+    font-size: 55px;
+    color: #aaa;
+}
+
+.gb-empty-state h3 {
+    margin-top: 15px;
+    font-weight: 700;
+}
+
+.gb-image-fallback {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    font-size: 28px;
+}
+
+@media (max-width: 767px) {
+    .gb-cart-page {
+        padding: 20px 0 40px;
+    }
+
+    .gb-cart-item {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .gb-cart-image {
+        width: 90px;
+        height: 105px;
+    }
+
+    .gb-cart-info h5 {
+        font-size: 14px;
+    }
+
+    .gb-cart-info .gb-price {
+        font-size: 14px;
+    }
+
+    .gb-cart-summary {
+        position: static;
+        padding: 19px;
+    }
+}
+
+@media (max-width: 380px) {
+    .gb-cart-item {
+        align-items: flex-start;
+    }
+
+    .gb-cart-image {
+        width: 75px;
+        height: 90px;
+    }
+
+    .gb-quantity-form {
+        gap: 5px;
+    }
+}
+</style>
+
 <section class="gb-page-heading">
     <div class="container">
         <p class="gb-eyebrow">Your Selection</p>
@@ -13,17 +239,28 @@
     </div>
 </section>
 
-<section class="gb-section">
+<section class="gb-cart-page">
     <div class="container">
 
         {% if items %}
+
             <div class="row g-4">
 
-                <!-- CART ITEMS -->
+                <!-- CART PRODUCTS -->
                 <div class="col-lg-8">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Your Items</h4>
+                        <span class="text-muted small">
+                            {{ items|length }} product{{ items|length|pluralize }}
+                        </span>
+                    </div>
+
                     {% for item in items %}
+
                         <div class="gb-cart-item">
 
+                            <!-- PRODUCT IMAGE -->
                             <div class="gb-cart-image">
                                 {% with img=item.product.images.first %}
                                     {% if img %}
@@ -44,20 +281,30 @@
                                 {% endwith %}
                             </div>
 
+                            <!-- PRODUCT INFORMATION -->
                             <div class="gb-cart-info">
-                                <h5>{{ item.product.name }}</h5>
 
-                                <p class="gb-price mb-2">
-                                    &#8358;{{ item.product.price|floatformat:"0g" }}
+                                <a
+                                    href="{% url 'shop:product_detail' item.product.slug %}"
+                                    class="text-decoration-none text-dark"
+                                >
+                                    <h5>{{ item.product.name }}</h5>
+                                </a>
+
+                                <p class="gb-price mb-1">
+                                    &#8358;{{ item.product.price|floatformat:"2g" }}
                                 </p>
 
                                 <p class="small text-muted mb-2">
                                     Subtotal:
-                                    &#8358;{{ item.subtotal|floatformat:"0g" }}
+                                    <strong>
+                                        &#8358;{{ item.subtotal|floatformat:"2g" }}
+                                    </strong>
                                 </p>
 
                                 <div class="d-flex flex-wrap align-items-center gap-2">
 
+                                    <!-- UPDATE QUANTITY -->
                                     <form
                                         method="POST"
                                         action="{% url 'shop:update_cart' item.product.id %}"
@@ -66,19 +313,20 @@
                                         {% csrf_token %}
 
                                         <label
-                                            class="small"
                                             for="quantity-{{ item.product.id }}"
+                                            class="small"
                                         >
                                             Qty
                                         </label>
 
                                         <input
-                                            id="quantity-{{ item.product.id }}"
                                             type="number"
+                                            id="quantity-{{ item.product.id }}"
                                             name="quantity"
                                             min="1"
                                             max="99"
                                             value="{{ item.quantity }}"
+                                            aria-label="Quantity for {{ item.product.name }}"
                                         >
 
                                         <button
@@ -89,6 +337,7 @@
                                         </button>
                                     </form>
 
+                                    <!-- REMOVE PRODUCT -->
                                     <form
                                         method="POST"
                                         action="{% url 'shop:remove_from_cart' item.product.id %}"
@@ -105,65 +354,89 @@
                                     </form>
 
                                 </div>
+
                             </div>
 
                         </div>
+
                     {% endfor %}
+
+                    <a
+                        href="{% url 'shop:product_list' %}"
+                        class="btn btn-outline-secondary mt-2"
+                    >
+                        <i class="bi bi-arrow-left"></i>
+                        Continue Shopping
+                    </a>
+
                 </div>
 
                 <!-- ORDER SUMMARY -->
                 <div class="col-lg-4">
+
                     <div class="gb-cart-summary">
 
                         <h4>Order Summary</h4>
 
                         <div class="gb-summary-line">
-                            <span>Subtotal</span>
+                            <span>Products Subtotal</span>
                             <strong>
-                                &#8358;{{ total|floatformat:"0g" }}
+                                &#8358;{{ total|floatformat:"2g" }}
                             </strong>
                         </div>
 
                         <div class="gb-summary-line">
-                            <span>Delivery</span>
-                            <span>To be confirmed</span>
+                            <span>Delivery Fee</span>
+                            <span class="text-muted small">
+                                Calculated at checkout
+                            </span>
                         </div>
 
                         <hr>
 
                         <div class="gb-summary-line gb-summary-total">
-                            <span>Total</span>
+                            <span>Subtotal</span>
                             <strong>
-                                &#8358;{{ total|floatformat:"0g" }}
+                                &#8358;{{ total|floatformat:"2g" }}
                             </strong>
                         </div>
 
+                        <!-- ONLINE CHECKOUT -->
                         <a
-                            href="{% url 'shop:product_list' %}"
-                            class="btn gb-btn w-100 mt-3"
+                            href="{% url 'shop:checkout' %}"
+                            class="gb-checkout-btn mt-4"
                         >
-                            Continue Shopping
+                            <i class="bi bi-lock"></i>
+                            Proceed to Checkout
                         </a>
 
-                        <a
-                          {% if whatsapp_url %}
-    <a
-        href="{{ whatsapp_url }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn gb-whatsapp-checkout w-100 mt-2"
-    >
-        <i class="bi bi-whatsapp"></i>
-        Confirm Order on WhatsApp
-    </a>
-{% endif %}
+                        <!-- WHATSAPP ORDER -->
+                        {% if whatsapp_url %}
+                            <a
+                                href="{{ whatsapp_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="gb-whatsapp-checkout mt-3"
+                            >
+                                <i class="bi bi-whatsapp"></i>
+                                Order via WhatsApp
+                            </a>
+                        {% endif %}
 
-                        <p class="small text-muted mt-3 mb-0">
-                            Delivery charges and final availability will be
-                            confirmed with you before payment.
-                        </p>
+                        <div class="gb-cart-note mt-3">
+                            <strong>Online checkout:</strong>
+                            Enter your delivery address to calculate delivery
+                            charges and proceed with online payment.
+
+                            <hr>
+
+                            <strong>WhatsApp ordering:</strong>
+                            Your cart will be sent to Gift Bridals for product
+                            availability and delivery confirmation.
+                        </div>
 
                     </div>
+
                 </div>
 
             </div>
@@ -172,16 +445,22 @@
 
             <!-- EMPTY CART -->
             <div class="gb-empty-state">
+
                 <i class="bi bi-bag-x"></i>
-                <h3>Your cart is empty</h3>
-                <p>You haven't added any products yet.</p>
+
+                <h3>Your Cart Is Empty</h3>
+
+                <p class="text-muted">
+                    You haven't added any products to your cart yet.
+                </p>
 
                 <a
                     href="{% url 'shop:product_list' %}"
-                    class="btn gb-btn"
+                    class="btn gb-btn mt-2"
                 >
                     Explore Collections
                 </a>
+
             </div>
 
         {% endif %}
@@ -192,10 +471,12 @@
 
 <!-- FEATURED PRODUCTS -->
 {% if featured_products %}
+
 <section class="gb-section">
     <div class="container">
 
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+
             <div>
                 <p class="gb-eyebrow">Handpicked for You</p>
                 <h2 class="mb-2">Featured Products</h2>
@@ -211,11 +492,13 @@
                 View All Products
                 <i class="bi bi-arrow-right"></i>
             </a>
+
         </div>
 
         <div class="row g-3 g-md-4">
 
             {% for p in featured_products %}
+
                 <div class="col-6 col-md-4 col-lg-3">
 
                     <article class="gb-card gb-product-card">
@@ -234,10 +517,7 @@
                                         onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
                                     >
 
-                                    <span
-                                        class="gb-image-fallback"
-                                        hidden
-                                    >
+                                    <span class="gb-image-fallback" hidden>
                                         <i class="bi bi-image"></i>
                                     </span>
                                 {% else %}
@@ -256,11 +536,11 @@
                             <h6>{{ p.name }}</h6>
 
                             <p class="gb-price">
-                                &#8358;{{ p.price|floatformat:"0g" }}
+                                &#8358;{{ p.price|floatformat:"2g" }}
 
                                 {% if p.old_price %}
                                     <s>
-                                        &#8358;{{ p.old_price|floatformat:"0g" }}
+                                        &#8358;{{ p.old_price|floatformat:"2g" }}
                                     </s>
                                 {% endif %}
                             </p>
@@ -315,15 +595,18 @@
                             </a>
 
                         </div>
+
                     </article>
 
                 </div>
+
             {% endfor %}
 
         </div>
 
     </div>
 </section>
+
 {% endif %}
 
 {% endblock %}
