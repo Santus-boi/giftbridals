@@ -9,22 +9,35 @@
     <div class="container">
 
         <nav aria-label="breadcrumb" class="mb-4">
+
             <ol class="breadcrumb">
+
                 <li class="breadcrumb-item">
                     <a href="{% url 'shop:home' %}">Home</a>
                 </li>
+
                 <li class="breadcrumb-item">
-                    <a href="{% url 'shop:product_list' %}">Collections</a>
+                    <a href="{% url 'shop:product_list' %}">
+                        Collections
+                    </a>
                 </li>
-                <li class="breadcrumb-item active">{{ product.name }}</li>
+
+                <li class="breadcrumb-item active">
+                    {{ product.name }}
+                </li>
+
             </ol>
+
         </nav>
 
         <div class="row g-5 align-items-start">
 
             <div class="col-lg-6">
+
                 <div class="gb-product-gallery">
+
                     {% with main_image=product.images.first %}
+
                         {% if main_image %}
                             <img
                                 src="{{ main_image.image.url }}"
@@ -36,25 +49,37 @@
                                 <i class="bi bi-image"></i>
                             </div>
                         {% endif %}
+
                     {% endwith %}
 
                     {% if product.images.all %}
+
                         <div class="row g-2 mt-2">
+
                             {% for image in product.images.all %}
+
                                 <div class="col-3">
+
                                     <img
                                         src="{{ image.image.url }}"
                                         alt="{{ product.name }}"
                                         class="gb-product-thumbnail"
                                     >
+
                                 </div>
+
                             {% endfor %}
+
                         </div>
+
                     {% endif %}
+
                 </div>
+
             </div>
 
             <div class="col-lg-6">
+
                 <small class="text-uppercase gb-product-category">
                     {{ product.category.name }}
                 </small>
@@ -64,11 +89,13 @@
                 </h1>
 
                 <p class="gb-product-price">
+
                     &#8358;{{ product.price|floatformat:"0g" }}
 
                     {% if product.old_price %}
                         <s>&#8358;{{ product.old_price|floatformat:"0g" }}</s>
                     {% endif %}
+
                 </p>
 
                 <hr>
@@ -76,11 +103,13 @@
                 <h5>Product Description</h5>
 
                 <p class="text-muted">
+
                     {% if product.description %}
                         {{ product.description|linebreaksbr }}
                     {% else %}
                         Contact us for more information about this product.
                     {% endif %}
+
                 </p>
 
                 <p class="text-success">
@@ -101,6 +130,7 @@
                 <p class="small text-muted mt-3">
                     Contact us to confirm availability, delivery and payment details.
                 </p>
+
             </div>
 
         </div>
@@ -109,16 +139,28 @@
 </section>
 
 {% if related_products %}
+
 <section class="gb-section gb-alt">
+
     <div class="container">
+
         <h2 class="gb-title">You May Also Like</h2>
 
         <div class="row g-4">
+
             {% for p in related_products %}
+
                 <div class="col-6 col-md-3">
+
                     <div class="gb-card">
-                        <a href="{% url 'shop:product_detail' p.slug %}" class="gb-img">
+
+                        <a
+                            href="{% url 'shop:product_detail' p.slug %}"
+                            class="gb-img"
+                        >
+
                             {% with img=p.images.first %}
+
                                 {% if img %}
                                     <img src="{{ img.image.url }}" alt="{{ p.name }}">
                                 {% else %}
@@ -126,27 +168,40 @@
                                         <i class="bi bi-image"></i>
                                     </div>
                                 {% endif %}
+
                             {% endwith %}
+
                         </a>
 
                         <div class="p-3">
+
                             <h6>{{ p.name }}</h6>
+
                             <p class="gb-price">
                                 &#8358;{{ p.price|floatformat:"0g" }}
                             </p>
+
                             <a
                                 href="{% url 'shop:product_detail' p.slug %}"
                                 class="btn gb-btn btn-sm w-100"
                             >
                                 View Product
                             </a>
+
                         </div>
+
                     </div>
+
                 </div>
+
             {% endfor %}
+
         </div>
+
     </div>
+
 </section>
+
 {% endif %}
 
 {% endblock %}
