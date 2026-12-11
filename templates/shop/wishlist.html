@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Wishlist | Gift Bridals{% endblock %}
+
+{% block content %}
+<section class="gb-page-heading">
+    <div class="container">
+        <p class="gb-eyebrow">Saved Favourites</p>
+        <h1>My Wishlist</h1>
+        <p>Keep the bridal accessories you love in one place.</p>
+    </div>
+</section>
+
+<section class="gb-section">
+    <div class="container">
+        {% if products %}
+            <div class="row g-3 g-md-4">
+                {% for p in products %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <article class="gb-card gb-product-card">
+                            <a href="{% url 'shop:product_detail' p.slug %}" class="gb-img">
+                                {% with img=p.images.first %}
+                                    {% if img %}
+                                        <img src="{{ img.image.url }}" alt="{{ p.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+                                        <span class="gb-image-fallback" hidden><i class="bi bi-image"></i></span>
+                                    {% else %}
+                                        <span class="gb-image-fallback"><i class="bi bi-image"></i></span>
+                                    {% endif %}
+                                {% endwith %}
+                            </a>
+
+                            <div class="gb-product-card-body">
+                                <small>{{ p.category.name }}</small>
+                                <h6>{{ p.name }}</h6>
+                                <p class="gb-price">&#8358;{{ p.price|floatformat:"0g" }}</p>
+
+                                <div class="gb-product-actions">
+                                    <form method="POST" action="{% url 'shop:add_to_cart' p.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn gb-add-cart">
+                                            <i class="bi bi-bag-plus"></i>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    </form>
+
+                                    <form method="POST" action="{% url 'shop:toggle_wishlist' p.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="gb-wishlist-btn gb-wishlist-active" aria-label="Remove {{ p.name }} from wishlist" title="Remove from wishlist">
+                                            <i class="bi bi-heart-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <a href="{% url 'shop:product_detail' p.slug %}" class="gb-view-product">View Product</a>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="gb-empty-state">
+                <i class="bi bi-heart"></i>
+                <h3>Your wishlist is empty</h3>
+                <p>Save products you love and find them here later.</p>
+                <a href="{% url 'shop:product_list' %}" class="btn gb-btn">Browse Products</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
