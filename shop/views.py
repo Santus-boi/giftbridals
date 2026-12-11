@@ -4,8 +4,14 @@ from django.db.models import Q
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
-from .models import Category, Product, Testimonial, Order, OrderItem
-
+from .models import (
+    Category,
+    DeliveryFee,
+    Product,
+    Testimonial,
+    Order,
+    OrderItem,
+)
 
 def _clean_cart_data(request):
     """Return a safe product-ID-to-quantity cart dictionary."""
@@ -289,6 +295,9 @@ def cart(request):
     return render(request, "shop/cart.html", context)
 
 
+from decimal import Decimal, ROUND_HALF_UP
+
+
 def checkout(request):
     cart_data = _clean_cart_data(request)
 
@@ -296,34 +305,49 @@ def checkout(request):
         messages.warning(request, "Your cart is empty.")
         return redirect("shop:cart")
 
-    products = Product.objects.filter(
-        id__in=cart_data.keys(),
-        in_stock=True,
-    ).select_related("category")
+    products = (
+        Product.objects.filter(
+            id__in=cart_data.keys(),
+            in_stock=True,
+        )
+        .select_related("category")
+    )
 
     product_map = {str(product.id): product for product in products}
 
-    # Check that every cart product still exists and is available.
     if len(product_map) != len(cart_data):
         messages.error(
             request,
-            "Some products in your cart are unavailable. Please review your cart."
+            "Some products in your cart are unavailable. Please review your cart.",
         )
         return redirect("shop:cart")
 
     items = []
-    total = 0
+    subtotal = Decimal("0.00")
 
     for product_id, quantity in cart_data.items():
         product = product_map[product_id]
-        subtotal = product.price * quantity
-        total += subtotal
+        item_total = product.price * quantity
+        subtotal += item_total
 
         items.append({
             "product": product,
             "quantity": quantity,
-            "subtotal": subtotal,
+            "subtotal": item_total,
         })
+
+    delivery_fees = list(
+        DeliveryFee.objects.filter(is_active=True).order_by("state")
+    )
+
+    form_data = request.POST if request.method == "POST" else {}
+    delivery_fee = Decimal("0.00")
+    commission = (subtotal * Decimal("0.05")).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP,
+    )
+    total = subtotal
+    quote_checked = False
 
     if request.method == "POST":
         customer_name = request.POST.get("customer_name", "").strip()
@@ -339,12 +363,14 @@ def checkout(request):
             errors.append("Enter your full name.")
 
         phone_digits = "".join(
-            character for character in phone
-            if character.isdigit()
+            character for character in phone if character.isdigit()
         )
 
         if len(phone_digits) < 7 or len(phone_digits) > 15:
             errors.append("Enter a valid phone number.")
+
+        if not email or "@" not in email:
+            errors.append("Enter a valid email address for payment.")
 
         if not address:
             errors.append("Enter your delivery address.")
@@ -353,100 +379,47 @@ def checkout(request):
             errors.append("Enter your city.")
 
         if not state:
-            errors.append("Enter your state.")
+            errors.append("Select your delivery state.")
+
+        selected_fee = None
+
+        if state:
+            selected_fee = DeliveryFee.objects.filter(
+                state__iexact=state,
+                is_active=True,
+            ).first()
+
+            if not selected_fee:
+                errors.append(
+                    "Delivery is not configured for that state yet. "
+                    "Please contact Gift Bridals through WhatsApp."
+                )
 
         if errors:
             for error in errors:
                 messages.error(request, error)
-
-            return render(request, "shop/checkout.html", {
-                "items": items,
-                "total": total,
-                "form_data": request.POST,
-            })
-
-        delivery_address = f"{address}\n{city}, {state}"
-
-        # Save the order and its products together.
-        with transaction.atomic():
-            order = Order.objects.create(
-                customer_name=customer_name,
-                phone=phone,
-                email=email,
-                address=delivery_address,
-                payment_method="delivery",
-                payment_status="pending",
-                status="new",
-                total=total,
+        else:
+            delivery_fee = selected_fee.amount
+            total = subtotal + delivery_fee
+            quote_checked = True
+            messages.success(
+                request,
+                "Delivery fee calculated. Review your total before proceeding.",
             )
 
-            for item in items:
-                OrderItem.objects.create(
-                    order=order,
-                    product=item["product"],
-                    quantity=item["quantity"],
-                    price=item["product"].price,
-                )
-
-        # Prepare the customer's WhatsApp order message.
-        message_lines = [
-            "Hello Gift Bridals!",
-            "",
-            f"Order Reference: GB-{order.id}",
-            "",
-            "CUSTOMER DETAILS",
-            f"Name: {customer_name}",
-            f"Phone: {phone}",
-            f"Email: {email or 'Not provided'}",
-            f"Delivery Address: {address}",
-            f"City: {city}",
-            f"State: {state}",
-            "",
-            "ORDER DETAILS",
-            "",
-        ]
-
-        for index, item in enumerate(items, start=1):
-            product = item["product"]
-
-            message_lines.extend([
-                f"{index}. {product.name}",
-                f"Quantity: {item['quantity']}",
-                f"Unit Price: NGN {product.price:,.2f}",
-                f"Subtotal: NGN {item['subtotal']:,.2f}",
-                "",
-            ])
-
-        message_lines.extend([
-            "------------------------------",
-            f"ORDER TOTAL: NGN {total:,.2f}",
-            "------------------------------",
-            "",
-            "Payment status: Pending",
-            "Payment method: To be confirmed",
-            "",
-            "Please confirm product availability and delivery charges.",
-            "Thank you!",
-        ])
-
-        whatsapp_message = "\n".join(message_lines)
-
-        whatsapp_url = (
-            "https://wa.me/2348145669915?text="
-            + quote(whatsapp_message, safe="")
-        )
-
-        # Clear the cart only after the order has been saved.
-        request.session["cart"] = {}
-        request.session.modified = True
-
-        return redirect(whatsapp_url)
-
-    return render(request, "shop/checkout.html", {
+    context = {
         "items": items,
+        "subtotal": subtotal,
+        "delivery_fee": delivery_fee,
+        "commission": commission,
         "total": total,
-        "form_data": {},
-    })
+        "delivery_fees": delivery_fees,
+        "form_data": form_data,
+        "quote_checked": quote_checked,
+    }
+
+    return render(request, "shop/checkout.html", context)
+
 
 @require_POST
 def toggle_wishlist(request, product_id):
