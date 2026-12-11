@@ -7,31 +7,25 @@
 
 <section class="gb-page-heading">
     <div class="container">
-        <p class="gb-eyebrow">Almost There</p>
-        <h1>Customer Checkout</h1>
-        <p>Enter your details so we can arrange your delivery.</p>
+        <p class="gb-eyebrow">Secure Checkout</p>
+        <h1>Complete Your Order</h1>
+        <p>Enter your delivery details and calculate your order total.</p>
     </div>
 </section>
 
 <section class="gb-section">
     <div class="container">
-
         <div class="row g-4">
 
-            <!-- CUSTOMER FORM -->
             <div class="col-lg-7">
                 <div class="gb-cart-summary">
-
                     <h4 class="mb-4">Delivery Information</h4>
 
                     <form method="POST">
                         {% csrf_token %}
 
                         <div class="mb-3">
-                            <label class="form-label" for="customer_name">
-                                Full Name *
-                            </label>
-
+                            <label for="customer_name" class="form-label">Full Name *</label>
                             <input
                                 type="text"
                                 class="form-control"
@@ -45,44 +39,38 @@
                             >
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label" for="phone">
-                                Phone Number *
-                            </label>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input
+                                    type="tel"
+                                    class="form-control"
+                                    id="phone"
+                                    name="phone"
+                                    value="{{ form_data.phone|default:'' }}"
+                                    placeholder="08012345678"
+                                    autocomplete="tel"
+                                    required
+                                >
+                            </div>
 
-                            <input
-                                type="tel"
-                                class="form-control"
-                                id="phone"
-                                name="phone"
-                                value="{{ form_data.phone|default:'' }}"
-                                placeholder="e.g. 08012345678"
-                                autocomplete="tel"
-                                required
-                            >
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="email"
+                                    name="email"
+                                    value="{{ form_data.email|default:'' }}"
+                                    placeholder="you@example.com"
+                                    autocomplete="email"
+                                    required
+                                >
+                            </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="email">
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                class="form-control"
-                                id="email"
-                                name="email"
-                                value="{{ form_data.email|default:'' }}"
-                                placeholder="Your email address"
-                                autocomplete="email"
-                            >
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label" for="address">
-                                Delivery Address *
-                            </label>
-
+                            <label for="address" class="form-label">Delivery Address *</label>
                             <textarea
                                 class="form-control"
                                 id="address"
@@ -96,10 +84,7 @@
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label" for="city">
-                                    City *
-                                </label>
-
+                                <label for="city" class="form-label">City / Town *</label>
                                 <input
                                     type="text"
                                     class="form-control"
@@ -112,39 +97,55 @@
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label class="form-label" for="state">
-                                    State *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control"
+                                <label for="state" class="form-label">Delivery State *</label>
+                                <select
+                                    class="form-select"
                                     id="state"
                                     name="state"
-                                    value="{{ form_data.state|default:'' }}"
-                                    autocomplete="address-level1"
                                     required
                                 >
+                                    <option value="">Select your state</option>
+                                    {% for fee in delivery_fees %}
+                                        <option
+                                            value="{{ fee.state }}"
+                                            {% if form_data.state == fee.state %}selected{% endif %}
+                                        >
+                                            {{ fee.state }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
                             </div>
                         </div>
 
-                        <div class="mt-3 p-3 border rounded">
-                            <strong>Payment</strong>
+                        {% if not delivery_fees %}
+                            <div class="alert alert-warning">
+                                Delivery fees have not been configured yet.
+                                Please contact Gift Bridals before placing an order.
+                            </div>
+                        {% endif %}
+
+                        <div class="border rounded p-3 mt-2">
+                            <strong>Delivery fee</strong>
                             <p class="small text-muted mb-0 mt-1">
-                                Payment arrangements will be confirmed
-                                directly with Gift Bridals on WhatsApp.
-                                Do not make payment until your order
-                                and delivery charges have been confirmed.
+                                The delivery charge is determined by your selected state.
+                                It will be added to your product subtotal before payment.
                             </p>
                         </div>
 
                         <button
                             type="submit"
-                            class="btn gb-whatsapp-checkout w-100 mt-4"
+                            class="btn btn-dark w-100 mt-4"
+                            {% if not delivery_fees %}disabled{% endif %}
                         >
-                            <i class="bi bi-whatsapp"></i>
-                            Submit Order & Continue to WhatsApp
+                            Calculate Delivery & Order Total
                         </button>
+
+                        {% if quote_checked %}
+                            <div class="alert alert-success mt-3 mb-0">
+                                Delivery fee calculated successfully.
+                                Review your order summary before proceeding.
+                            </div>
+                        {% endif %}
 
                         <a
                             href="{% url 'shop:cart' %}"
@@ -152,68 +153,77 @@
                         >
                             Return to Cart
                         </a>
-
                     </form>
                 </div>
             </div>
 
-            <!-- ORDER SUMMARY -->
             <div class="col-lg-5">
                 <div class="gb-cart-summary">
-
-                    <h4 class="mb-4">Your Order</h4>
+                    <h4 class="mb-4">Order Summary</h4>
 
                     {% for item in items %}
                         <div class="d-flex justify-content-between gap-3 mb-3">
-
                             <div>
                                 <strong>{{ item.product.name }}</strong>
-
                                 <p class="small text-muted mb-0">
                                     Quantity: {{ item.quantity }}
                                 </p>
                             </div>
 
                             <strong>
-                                &#8358;{{ item.subtotal|floatformat:"2" }}
+                                &#8358;{{ item.subtotal|floatformat:2 }}
                             </strong>
-
                         </div>
                     {% endfor %}
 
                     <hr>
 
                     <div class="d-flex justify-content-between">
-                        <span>Subtotal</span>
-                        <strong>
-                            &#8358;{{ total|floatformat:"2" }}
-                        </strong>
+                        <span>Product subtotal</span>
+                        <strong>&#8358;{{ subtotal|floatformat:2 }}</strong>
                     </div>
 
-                    <div class="d-flex justify-content-between mt-2">
-                        <span>Delivery</span>
-                        <span>To be confirmed</span>
+                    <div class="d-flex justify-content-between mt-3">
+                        <span>Delivery fee</span>
+                        <strong>
+                            {% if quote_checked %}
+                                &#8358;{{ delivery_fee|floatformat:2 }}
+                            {% else %}
+                                To be calculated
+                            {% endif %}
+                        </strong>
                     </div>
 
                     <hr>
 
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
                         <strong>Order Total</strong>
-                        <strong class="gb-price">
-                            &#8358;{{ total|floatformat:"2" }}
+                        <strong class="gb-price fs-5">
+                            {% if quote_checked %}
+                                &#8358;{{ total|floatformat:2 }}
+                            {% else %}
+                                &#8358;{{ subtotal|floatformat:2 }} +
+                                delivery
+                            {% endif %}
                         </strong>
                     </div>
 
                     <p class="small text-muted mt-3 mb-0">
-                        Delivery charges are not included in this
-                        subtotal. They will be confirmed before payment.
+                        The order total includes the product subtotal and
+                        the delivery charge for your selected state.
                     </p>
+                </div>
 
+                <div class="gb-cart-summary mt-4">
+                    <h5>Payment Information</h5>
+                    <p class="small text-muted mb-0">
+                        Online payment will be available after your delivery
+                        charge and order total have been calculated.
+                    </p>
                 </div>
             </div>
 
         </div>
-
     </div>
 </section>
 
