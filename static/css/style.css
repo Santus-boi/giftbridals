@@ -986,3 +986,126 @@ h1, h2, h3, h4, h5, .gb-logo {
 }
 
 
+/* =========================================
+   PRODUCT DETAIL IMAGE
+========================================= */
+
+.gb-product-main-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--cream, #f7f2ef);
+}
+
+.gb-product-main-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.gb-product-main-image .gb-image-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.gb-product-thumbnails {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.gb-product-thumbnail {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--cream, #f7f2ef);
+}
+
+.gb-product-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* =========================================
+   NAVIGATION COUNTS
+========================================= */
+
+.gb-nav-count {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.gb-nav-count span {
+    position: absolute;
+    top: -9px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #a64d65;
+    color: #fff;
+    font-size: 10px;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* =========================================
+   MOBILE PRODUCT DETAILS
+========================================= */
+
+.gb-detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+}
+
+.gb-detail-actions form {
+    width: 100%;
+}
+
+.gb-detail-cart,
+.gb-detail-wishlist {
+    width: 100%;
+    min-height: 46px;
+}
+
+.gb-detail-wishlist {
+    border: 1px solid #a64d65;
+    color: #a64d65;
+    background: transparent;
+}
+
+.gb-detail-wishlist:hover {
+    background: #a64d65;
+    color: #fff;
+}
+
+@media (max-width: 576px) {
+    .gb-product-gallery {
+        padding: 8px;
+    }
+
+    .gb-product-thumbnails {
+        gap: 7px;
+    }
+
+    .gb-detail-actions {
+        max-width: 100%;
+    }
+}
+
