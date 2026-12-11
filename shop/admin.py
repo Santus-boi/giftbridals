@@ -1,6 +1,16 @@
+
 from django.contrib import admin
 
-from .models import Category, Order, OrderItem, Product, ProductImage, Testimonial
+from .models import (
+    Category,
+    DeliveryFee,
+    Order,
+    OrderItem,
+    Product,
+    ProductImage,
+    Testimonial,
+)
+
 
 admin.site.site_header = "Gift Bridals Enterprise"
 admin.site.site_title = "Gift Bridals Admin"
@@ -15,17 +25,32 @@ class CategoryAdmin(admin.ModelAdmin):
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
-    extra = 3  # shows 3 empty photo slots; click "Add another" for more
+    extra = 3
 
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "price", "in_stock", "featured")
+    list_display = (
+        "name",
+        "category",
+        "price",
+        "in_stock",
+        "featured",
+    )
     list_filter = ("category", "in_stock", "featured")
     list_editable = ("price", "in_stock", "featured")
     search_fields = ("name", "description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline]
+
+
+@admin.register(DeliveryFee)
+class DeliveryFeeAdmin(admin.ModelAdmin):
+    list_display = ("state", "amount", "is_active", "updated")
+    list_filter = ("is_active",)
+    list_editable = ("amount", "is_active")
+    search_fields = ("state",)
+    ordering = ("state",)
 
 
 class OrderItemInline(admin.TabularInline):
@@ -37,11 +62,47 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "customer_name", "phone", "payment_method",
-                    "payment_status", "status", "total", "created")
-    list_filter = ("status", "payment_status", "payment_method")
-    list_editable = ("payment_status", "status")
-    search_fields = ("customer_name", "phone", "email")
+    list_display = (
+        "id",
+        "customer_name",
+        "phone",
+        "delivery_state",
+        "payment_method",
+        "payment_status",
+        "status",
+        "subtotal",
+        "delivery_fee",
+        "total",
+        "created",
+    )
+
+    list_filter = (
+        "status",
+        "payment_status",
+        "payment_method",
+        "delivery_state",
+    )
+
+    search_fields = (
+        "customer_name",
+        "phone",
+        "email",
+        "paystack_reference",
+    )
+
+    readonly_fields = (
+        "payment_status",
+        "subtotal",
+        "delivery_fee",
+        "commission",
+        "total",
+        "paystack_reference",
+        "payment_channel",
+        "paid_at",
+        "created",
+    )
+
+    list_editable = ("status",)
     inlines = [OrderItemInline]
 
 
