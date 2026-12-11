@@ -1,87 +1,216 @@
+
 {% extends "base.html" %}
+
+{% block title %}Gift Bridals Enterprise | Bridal Accessories{% endblock %}
+
 {% block content %}
 
 <section class="gb-hero">
-  <div class="container">
-    <p class="gb-eyebrow">Weddings &amp; Traditional Weddings</p>
-    <h1>Make Your Big Day <em>Unforgettable</em></h1>
-    <p class="lead">Hand fans, jewellery, flowers, beads and every accessory a beautiful bride needs.</p>
-    <a href="#featured" class="btn gb-btn">Shop Collection</a>
-    <a href="https://wa.me/2348145669915" target="_blank" class="btn gb-btn-outline">Chat on WhatsApp</a>
-  </div>
+    <div class="container">
+
+        <p class="gb-eyebrow">
+            Weddings &amp; Traditional Weddings
+        </p>
+
+        <h1>
+            Make Your Big Day
+            <em>Unforgettable</em>
+        </h1>
+
+        <p class="lead">
+            Hand fans, jewellery, flowers, beads and every accessory
+            a beautiful bride needs.
+        </p>
+
+        <a href="{% url 'shop:product_list' %}" class="btn gb-btn">
+            Shop Collection
+        </a>
+
+        <a
+            href="https://wa.me/2348145669915"
+            target="_blank"
+            rel="noopener"
+            class="btn gb-btn-outline"
+        >
+            Chat on WhatsApp
+        </a>
+
+    </div>
 </section>
 
 <section class="gb-why">
-  <div class="container">
-    <div class="row g-3 text-center">
-      <div class="col-6 col-md-3"><i class="bi bi-gem"></i><h6>Quality Items</h6></div>
-      <div class="col-6 col-md-3"><i class="bi bi-stars"></i><h6>Traditional &amp; Modern</h6></div>
-      <div class="col-6 col-md-3"><i class="bi bi-truck"></i><h6>Fast Delivery</h6></div>
-      <div class="col-6 col-md-3"><i class="bi bi-brush"></i><h6>Custom Orders</h6></div>
+    <div class="container">
+
+        <div class="row g-3 text-center">
+
+            <div class="col-6 col-md-3">
+                <i class="bi bi-gem"></i>
+                <h6>Quality Items</h6>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <i class="bi bi-stars"></i>
+                <h6>Traditional &amp; Modern</h6>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <i class="bi bi-truck"></i>
+                <h6>Fast Delivery</h6>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <i class="bi bi-brush"></i>
+                <h6>Custom Orders</h6>
+            </div>
+
+        </div>
     </div>
-  </div>
 </section>
 
 <section id="collections" class="gb-section">
-  <div class="container">
-    <h2 class="gb-title">Our Collections</h2>
-    <div class="row g-3">
-      {% for c in categories %}
-      <div class="col-6 col-md-4 col-lg-3">
-        <a href="#" class="gb-cat">
-          {% if c.cover %}<img src="{{ c.cover.url }}" alt="{{ c.name }}">{% else %}<div class="gb-ph"><i class="bi bi-flower1"></i></div>{% endif %}
-          <span>{{ c.name }}</span>
-        </a>
-      </div>
-      {% empty %}<p class="text-muted">Add categories from the admin dashboard.</p>
-      {% endfor %}
+    <div class="container">
+
+        <h2 class="gb-title">Our Collections</h2>
+
+        <div class="row g-3">
+
+            {% for c in categories %}
+                <div class="col-6 col-md-4 col-lg-3">
+
+                    <a
+                        href="{% url 'shop:category_products' c.slug %}"
+                        class="gb-cat"
+                    >
+
+                        {% if c.cover %}
+                            <img src="{{ c.cover.url }}" alt="{{ c.name }}">
+                        {% else %}
+                            <div class="gb-ph">
+                                <i class="bi bi-flower1"></i>
+                            </div>
+                        {% endif %}
+
+                        <span>{{ c.name }}</span>
+
+                    </a>
+                </div>
+
+            {% empty %}
+                <p class="text-muted">
+                    Add categories from the admin dashboard.
+                </p>
+            {% endfor %}
+
+        </div>
+
     </div>
-  </div>
 </section>
 
 <section id="featured" class="gb-section gb-alt">
-  <div class="container">
-    <h2 class="gb-title">Featured Products</h2>
-    <div class="row g-3">
-      {% for p in featured %}
-      <div class="col-6 col-md-4 col-lg-3">
-        <div class="gb-card">
-          <a href="#" class="gb-img">
-            {% with img=p.images.first %}
-              {% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}">{% else %}<div class="gb-ph"><i class="bi bi-image"></i></div>{% endif %}
-            {% endwith %}
-          </a>
-          <div class="p-3">
-            <small>{{ p.category.name }}</small>
-            <h6>{{ p.name }}</h6>
-            <p class="gb-price">&#8358;{{ p.price|floatformat:"0g" }}
-              {% if p.old_price %}<s>&#8358;{{ p.old_price|floatformat:"0g" }}</s>{% endif %}</p>
-            <a class="btn gb-btn btn-sm w-100" href="https://wa.me/2348145669915?text=Hello%2C%20I%20want%20to%20order%20{{ p.name|urlencode }}" target="_blank">Order on WhatsApp</a>
-          </div>
+    <div class="container">
+
+        <h2 class="gb-title">Featured Products</h2>
+
+        <div class="row g-3">
+
+            {% for p in featured %}
+                <div class="col-6 col-md-4 col-lg-3">
+
+                    <div class="gb-card">
+
+                        <a
+                            href="{% url 'shop:product_detail' p.slug %}"
+                            class="gb-img"
+                        >
+
+                            {% with img=p.images.first %}
+                                {% if img %}
+                                    <img src="{{ img.image.url }}" alt="{{ p.name }}">
+                                {% else %}
+                                    <div class="gb-ph">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+
+                        </a>
+
+                        <div class="p-3">
+
+                            <small>{{ p.category.name }}</small>
+
+                            <h6>{{ p.name }}</h6>
+
+                            <p class="gb-price">
+                                &#8358;{{ p.price|floatformat:"0g" }}
+
+                                {% if p.old_price %}
+                                    <s>&#8358;{{ p.old_price|floatformat:"0g" }}</s>
+                                {% endif %}
+                            </p>
+
+                            <a
+                                class="btn gb-btn btn-sm w-100"
+                                href="{% url 'shop:product_detail' p.slug %}"
+                            >
+                                View Product
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+            {% empty %}
+                <p class="text-muted">
+                    Mark products as featured in the admin dashboard
+                    to show them here.
+                </p>
+            {% endfor %}
+
         </div>
-      </div>
-      {% empty %}<p class="text-muted">Mark products as "featured" in the admin to show them here.</p>
-      {% endfor %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'shop:product_list' %}" class="btn gb-btn">
+                Explore All Products
+            </a>
+        </div>
+
     </div>
-  </div>
 </section>
 
 <section id="brides" class="gb-section">
-  <div class="container">
-    <h2 class="gb-title">Happy Brides</h2>
-    <div class="row g-3">
-      {% for t in testimonials %}
-      <div class="col-md-4">
-        <div class="gb-review">
-          <div class="gb-stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= t.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}</div>
-          <p>&ldquo;{{ t.review }}&rdquo;</p>
-          <strong>{{ t.name }}</strong>
+    <div class="container">
+
+        <h2 class="gb-title">Happy Brides</h2>
+
+        <div class="row g-3">
+
+            {% for t in testimonials %}
+                <div class="col-md-4">
+
+                    <div class="gb-review">
+
+                        <div class="gb-stars">
+                            {% for i in "12345" %}
+                                <i class="bi {% if forloop.counter <= t.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                            {% endfor %}
+                        </div>
+
+                        <p>&ldquo;{{ t.review }}&rdquo;</p>
+
+                        <strong>{{ t.name }}</strong>
+
+                    </div>
+                </div>
+
+            {% empty %}
+                <p class="text-muted">
+                    Add reviews from the admin dashboard.
+                </p>
+            {% endfor %}
+
         </div>
-      </div>
-      {% empty %}<p class="text-muted">Add reviews from the admin dashboard.</p>
-      {% endfor %}
     </div>
-  </div>
 </section>
 
 {% endblock %}
