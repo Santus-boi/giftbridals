@@ -200,7 +200,6 @@ def update_cart(request, product_id):
 
 def cart(request):
     cart_data = _clean_cart_data(request)
-
     request.session["cart"] = cart_data
 
     products = (
@@ -208,6 +207,7 @@ def cart(request):
             id__in=cart_data.keys(),
             in_stock=True,
         )
+        .select_related("category")
         .prefetch_related("images")
     )
 
@@ -225,10 +225,24 @@ def cart(request):
             "subtotal": subtotal,
         })
 
-    return render(request, "shop/cart.html", {
+    # Show featured products that are not already in the cart.
+    featured_products = (
+        Product.objects.filter(
+            featured=True,
+            in_stock=True,
+        )
+        .exclude(id__in=cart_data.keys())
+        .select_related("category")
+        .prefetch_related("images")[:8]
+    )
+
+    context = {
         "items": items,
         "total": total,
-    })
+        "featured_products": featured_products,
+    }
+
+    return render(request, "shop/cart.html", context)
 
 
 @require_POST
@@ -257,7 +271,6 @@ def toggle_wishlist(request, product_id):
 
 def wishlist(request):
     wishlist_ids = _clean_wishlist_data(request)
-
     request.session["wishlist"] = wishlist_ids
 
     products = (
