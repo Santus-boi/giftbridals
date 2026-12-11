@@ -24,6 +24,7 @@
 
 <body>
 
+<
 <nav class="navbar navbar-expand-lg sticky-top gb-nav">
     <div class="container">
 
@@ -31,49 +32,23 @@
             Gift Bridals <span>Enterprise</span>
         </a>
 
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#menu"
-            aria-controls="menu"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <i class="bi bi-list fs-2"></i>
-        </button>
-
-        <div class="collapse navbar-collapse" id="menu">
-
-            <ul class="navbar-nav mx-auto">
+        <!-- Desktop navigation -->
+        <div class="d-none d-lg-flex align-items-center flex-grow-1">
+            <ul class="navbar-nav mx-auto gb-desktop-links">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'shop:home' %}">
-                        Home
-                    </a>
+                    <a class="nav-link" href="{% url 'shop:home' %}">Home</a>
                 </li>
-
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'shop:product_list' %}">
-                        Collections
-                    </a>
+                    <a class="nav-link" href="{% url 'shop:product_list' %}">Collections</a>
                 </li>
-
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'shop:product_list' %}">
-                        Shop
-                    </a>
+                    <a class="nav-link" href="{% url 'shop:product_list' %}">Shop</a>
                 </li>
-
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'shop:home' %}#brides">
-                        Happy Brides
-                    </a>
+                    <a class="nav-link" href="{% url 'shop:home' %}#brides">Happy Brides</a>
                 </li>
-
                 <li class="nav-item">
-                    <a class="nav-link" href="#contact">
-                        Contact
-                    </a>
+                    <a class="nav-link" href="#contact">Contact</a>
                 </li>
             </ul>
 
@@ -81,15 +56,122 @@
                 <a href="{% url 'shop:product_list' %}" class="gb-icon" aria-label="Search products">
                     <i class="bi bi-search"></i>
                 </a>
-
                 <a href="{% url 'shop:product_list' %}" class="gb-icon" aria-label="Shop products">
                     <i class="bi bi-bag"></i>
                 </a>
             </div>
-
         </div>
+
+        <!-- Mobile menu button -->
+        <button
+            class="gb-mobile-toggle d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#gbMobileMenu"
+            aria-controls="gbMobileMenu"
+            aria-label="Open navigation menu"
+        >
+            <i class="bi bi-list"></i>
+        </button>
+
     </div>
 </nav>
+
+<!-- Mobile navigation drawer -->
+<div
+    class="offcanvas offcanvas-end gb-mobile-menu"
+    tabindex="-1"
+    id="gbMobileMenu"
+    aria-labelledby="gbMobileMenuLabel"
+>
+    <div class="gb-mobile-menu-header">
+        <div>
+            <a href="{% url 'shop:home' %}" class="gb-logo gb-mobile-logo">
+                Gift Bridals <span>Enterprise</span>
+            </a>
+            <p>Elegance for your special day.</p>
+        </div>
+
+        <button
+            type="button"
+            class="gb-mobile-close"
+            data-bs-dismiss="offcanvas"
+            aria-label="Close menu"
+        >
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="offcanvas-body">
+
+        <p class="gb-menu-label">MENU</p>
+
+        <nav class="gb-mobile-links">
+            <a href="{% url 'shop:home' %}" data-bs-dismiss="offcanvas">
+                <i class="bi bi-house-door"></i>
+                <span>Home</span>
+                <i class="bi bi-chevron-right gb-menu-arrow"></i>
+            </a>
+
+            <a href="{% url 'shop:product_list' %}" data-bs-dismiss="offcanvas">
+                <i class="bi bi-grid"></i>
+                <span>Collections</span>
+                <i class="bi bi-chevron-right gb-menu-arrow"></i>
+            </a>
+
+            <a href="{% url 'shop:product_list' %}" data-bs-dismiss="offcanvas">
+                <i class="bi bi-bag"></i>
+                <span>Shop</span>
+                <i class="bi bi-chevron-right gb-menu-arrow"></i>
+            </a>
+
+            <a href="{% url 'shop:home' %}#brides" data-bs-dismiss="offcanvas">
+                <i class="bi bi-heart"></i>
+                <span>Happy Brides</span>
+                <i class="bi bi-chevron-right gb-menu-arrow"></i>
+            </a>
+
+            <a href="#contact" data-bs-dismiss="offcanvas">
+                <i class="bi bi-chat-dots"></i>
+                <span>Contact Us</span>
+                <i class="bi bi-chevron-right gb-menu-arrow"></i>
+            </a>
+        </nav>
+
+        <div class="gb-mobile-divider"></div>
+
+        <p class="gb-menu-label">QUICK ACCESS</p>
+
+        <div class="gb-mobile-actions">
+            <a href="{% url 'shop:product_list' %}" data-bs-dismiss="offcanvas">
+                <i class="bi bi-search"></i>
+                <span>Search Products</span>
+            </a>
+
+            <a href="{% url 'shop:product_list' %}" data-bs-dismiss="offcanvas">
+                <i class="bi bi-bag-heart"></i>
+                <span>Explore Shop</span>
+            </a>
+        </div>
+
+        <a
+            href="https://wa.me/2348145669915"
+            class="gb-mobile-whatsapp"
+            target="_blank"
+            rel="noopener"
+        >
+            <i class="bi bi-whatsapp"></i>
+            Chat with us on WhatsApp
+        </a>
+
+        <div class="gb-mobile-footer">
+            <span>GIFT BRIDALS ENTERPRISE</span>
+            <p>Elegance. Beauty. Timeless memories.</p>
+        </div>
+
+    </div>
+</div>
+
 
 {% block content %}{% endblock %}
 
