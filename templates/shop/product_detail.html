@@ -18,44 +18,26 @@
 
         <!-- Product images -->
         <div class="col-lg-6">
-
             <div class="gb-product-gallery">
 
-                {% with main_image=product.images.all %}
+                <div class="gb-product-main-image">
                     {% if main_image %}
-                        {% for image in main_image %}
-                            {% if image.is_main %}
-                                <div class="gb-product-main-image">
-                                    <img
-                                        src="{{ image.image.url }}"
-                                        alt="{{ product.name }}"
-                                        onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
-                                    >
-                                    <div class="gb-image-fallback" hidden>
-                                        <i class="bi bi-image"></i>
-                                        <span>Image unavailable</span>
-                                    </div>
-                                </div>
-                            {% endif %}
-                        {% endfor %}
-
-                        {% if not product.images.all %}
-                            <div class="gb-product-main-image">
-                                <div class="gb-image-fallback">
-                                    <i class="bi bi-image"></i>
-                                    <span>No product image</span>
-                                </div>
-                            </div>
-                        {% endif %}
+                        <img
+                            src="{{ main_image.image.url }}"
+                            alt="{{ product.name }}"
+                            onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
+                        >
+                        <div class="gb-image-fallback" hidden>
+                            <i class="bi bi-image"></i>
+                            <span>Image unavailable</span>
+                        </div>
                     {% else %}
-                        <div class="gb-product-main-image">
-                            <div class="gb-image-fallback">
-                                <i class="bi bi-image"></i>
-                                <span>No product image</span>
-                            </div>
+                        <div class="gb-image-fallback">
+                            <i class="bi bi-image"></i>
+                            <span>No product image</span>
                         </div>
                     {% endif %}
-                {% endwith %}
+                </div>
 
                 {% if product.images.all %}
                     <div class="gb-product-thumbnails">
@@ -64,6 +46,7 @@
                                 <img
                                     src="{{ image.image.url }}"
                                     alt="{{ product.name }}"
+                                    loading="lazy"
                                     onerror="this.style.opacity='0.2';"
                                 >
                             </div>
@@ -84,7 +67,9 @@
             <h1 class="mb-3">{{ product.name }}</h1>
 
             <div class="gb-product-detail-price mb-3">
-                <span class="fw-bold fs-4">₦{{ product.price|floatformat:2 }}</span>
+                <span class="fw-bold fs-4">
+                    ₦{{ product.price|floatformat:2 }}
+                </span>
 
                 {% if product.old_price %}
                     <del class="text-muted ms-2">
@@ -108,7 +93,6 @@
             </div>
 
             {% if product.in_stock %}
-
                 <div class="gb-detail-actions">
 
                     <form method="POST"
@@ -150,12 +134,9 @@
 
                 </div>
 
-            {% endif %}
-
-            {% if product.in_stock %}
                 <div class="mt-4">
                     <a
-                        href="https://wa.me/?text={{ 'Hello, I am interested in '|urlencode }}{{ product.name|urlencode }}{{ ' - '|urlencode }}{{ request.build_absolute_uri|urlencode }}"
+                        href="https://wa.me/2348145669915?text=Hello%20Gift%20Bridals%2C%20I%20am%20interested%20in%20{{ product.name|urlencode }}"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="btn btn-outline-success"
@@ -188,6 +169,7 @@
                                             <img
                                                 src="{{ related_image.image.url }}"
                                                 alt="{{ related.name }}"
+                                                loading="lazy"
                                                 onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
                                             >
                                             <div class="gb-image-fallback" hidden>
@@ -214,8 +196,10 @@
                                       action="{% url 'shop:add_to_cart' related.id %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="1">
+
                                     <button type="submit" class="btn gb-add-cart w-100">
-                                        <i class="bi bi-bag-plus"></i> Add to Cart
+                                        <i class="bi bi-bag-plus"></i>
+                                        Add to Cart
                                     </button>
                                 </form>
                             </div>
