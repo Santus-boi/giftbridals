@@ -1,7 +1,7 @@
+
 [project]
 name = "gift-bridals"
 version = "0.1.0"
-"django-cloudinary-storage>=0.3.0",
 description = "Add your description here"
 readme = "README.md"
 authors = [
@@ -10,6 +10,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "django>=6.1.4",
+    "django-cloudinary-storage>=0.3.0",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.9",
     "python-dotenv>=1.2.0",
@@ -17,6 +18,7 @@ dependencies = [
     "whitenoise>=6.9.0",
     "dj-database-url>=2.3.0",
 ]
+
 [project.scripts]
 gift-bridals = "gift_bridals:main"
 
