@@ -1,6 +1,8 @@
 
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
+from django.contrib import messages
+from django.views.decorators.http import require_POST
 
 from .models import Category, Product, Testimonial
 
@@ -74,3 +76,133 @@ def product_detail(request, slug):
     }
 
     return render(request, "shop/product_detail.html", context)
+
+
+def add_to_cart(request, product_id):
+    if request.method != "POST":
+        return redirect("shop:product_list")
+
+    product = get_object_or_404(
+        Product, pk=product_id, in_stock=True
+    )
+
+    cart = request.session.get("cart", {})
+    product_id = str(product.id)
+
+    quantity = int(request.POST.get("quantity", 1))
+    quantity = max(1, min(quantity, 99))
+
+    cart[product_id] = cart.get(product_id, 0) + quantity
+    cart[product_id] = min(cart[product_id], 99)
+
+    request.session["cart"] = cart
+    request.session.modified = True
+
+    messages.success(request, f"{product.name} added to your cart.")
+
+    return redirect(request.POST.get("next") or "shop:cart")
+
+
+def remove_from_cart(request, product_id):
+    if request.method != "POST":
+        return redirect("shop:cart")
+
+    cart = request.session.get("cart", {})
+    cart.pop(str(product_id), None)
+
+    request.session["cart"] = cart
+    request.session.modified = True
+
+    messages.success(request, "Product removed from your cart.")
+
+    return redirect("shop:cart")
+
+
+def update_cart(request, product_id):
+    if request.method != "POST":
+        return redirect("shop:cart")
+
+    cart = request.session.get("cart", {})
+    product_id = str(product_id)
+
+    if product_id in cart:
+        try:
+            quantity = int(request.POST.get("quantity", 1))
+        except (TypeError, ValueError):
+            quantity = 1
+
+        if quantity <= 0:
+            cart.pop(product_id, None)
+        else:
+            cart[product_id] = min(quantity, 99)
+
+    request.session["cart"] = cart
+    request.session.modified = True
+
+    return redirect("shop:cart")
+
+
+def cart(request):
+    cart_data = request.session.get("cart", {})
+    products = Product.objects.filter(
+        id__in=cart_data.keys(),
+        in_stock=True
+    ).prefetch_related("images")
+
+    items = []
+    total = 0
+
+    for product in products:
+        quantity = cart_data.get(str(product.id), 1)
+        subtotal = product.price * quantity
+        total += subtotal
+
+        items.append({
+            "product": product,
+            "quantity": quantity,
+            "subtotal": subtotal,
+        })
+
+    return render(request, "shop/cart.html", {
+        "items": items,
+        "total": total,
+    })
+
+
+@require_POST
+def toggle_wishlist(request, product_id):
+    product = get_object_or_404(
+        Product, pk=product_id, in_stock=True
+    )
+
+    wishlist = request.session.get("wishlist", [])
+    product_id = str(product.id)
+
+    if product_id in wishlist:
+        wishlist.remove(product_id)
+        messages.info(request, "Product removed from your wishlist.")
+    else:
+        wishlist.append(product_id)
+        messages.success(request, "Product saved to your wishlist.")
+
+    request.session["wishlist"] = wishlist
+    request.session.modified = True
+
+    return redirect(request.POST.get("next") or "shop:wishlist")
+
+
+def wishlist(request):
+    wishlist_ids = request.session.get("wishlist", [])
+
+    products = (
+        Product.objects.filter(
+            id__in=wishlist_ids,
+            in_stock=True
+        )
+        .select_related("category")
+        .prefetch_related("images")
+    )
+
+    return render(request, "shop/wishlist.html", {
+        "products": products,
+    })
