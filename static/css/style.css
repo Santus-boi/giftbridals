@@ -426,3 +426,210 @@ h1, h2, h3, h4, h5, .gb-logo {
         margin: .7rem 0 0;
     }
 }
+
+
+/* =========================================
+   GIFT BRIDALS MOBILE NAVIGATION
+========================================= */
+
+.gb-mobile-toggle {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(109, 26, 43, .15);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--burg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    transition: .2s ease;
+}
+
+.gb-mobile-toggle:active {
+    background: var(--cream);
+}
+
+.gb-desktop-links {
+    gap: 10px;
+}
+
+.gb-mobile-menu {
+    width: min(88%, 390px) !important;
+    background: var(--ivory);
+    border: 0;
+    box-shadow: -10px 0 35px rgba(0, 0, 0, .12);
+}
+
+.gb-mobile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 22px 20px;
+    background: #fff;
+    border-bottom: 1px solid rgba(201, 162, 75, .3);
+}
+
+.gb-mobile-logo {
+    display: inline-block;
+    font-size: 1.35rem;
+}
+
+.gb-mobile-menu-header p {
+    margin: 5px 0 0;
+    font-size: .78rem;
+    color: #8b777b;
+}
+
+.gb-mobile-close {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--burg);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gb-mobile-menu .offcanvas-body {
+    padding: 25px 22px;
+    display: flex;
+    flex-direction: column;
+}
+
+.gb-menu-label {
+    color: #9b8560;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    margin-bottom: 13px;
+}
+
+.gb-mobile-links {
+    display: flex;
+    flex-direction: column;
+}
+
+.gb-mobile-links a {
+    min-height: 57px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 4px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: .96rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(109, 26, 43, .08);
+    transition: .2s ease;
+}
+
+.gb-mobile-links a > i:first-child {
+    width: 24px;
+    color: var(--burg);
+    font-size: 1.15rem;
+}
+
+.gb-mobile-links a span {
+    flex: 1;
+}
+
+.gb-mobile-links a:hover {
+    color: var(--burg);
+    padding-left: 9px;
+}
+
+.gb-menu-arrow {
+    color: #b8a58c;
+    font-size: .8rem;
+}
+
+.gb-mobile-divider {
+    height: 1px;
+    background: rgba(201, 162, 75, .35);
+    margin: 25px 0;
+}
+
+.gb-mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gb-mobile-actions a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--burg);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.gb-mobile-actions a i {
+    font-size: 1.15rem;
+}
+
+.gb-mobile-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+    padding: 14px 12px;
+    border-radius: 10px;
+    background: var(--burg);
+    color: #fff;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.gb-mobile-whatsapp:hover {
+    background: #4d1020;
+    color: #fff;
+}
+
+.gb-mobile-footer {
+    margin-top: auto;
+    padding-top: 35px;
+    text-align: center;
+}
+
+.gb-mobile-footer span {
+    color: var(--gold);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.gb-mobile-footer p {
+    color: #9b8588;
+    font-size: .75rem;
+    margin: 6px 0 0;
+}
+
+@media (min-width: 992px) {
+    .gb-mobile-menu,
+    .gb-mobile-toggle {
+        display: none !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .gb-nav .container {
+        min-height: 70px;
+    }
+
+    .gb-nav .gb-logo {
+        font-size: 1.25rem;
+    }
+}
+
