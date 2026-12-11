@@ -2,14 +2,21 @@
 {% extends "base.html" %}
 
 {% block title %}
-{% if selected_category %}{{ selected_category.name }}{% else %}Shop Collections{% endif %} | Gift Bridals
+    {% if selected_category %}
+        {{ selected_category.name }}
+    {% else %}
+        Shop Collections
+    {% endif %}
+    | Gift Bridals
 {% endblock %}
 
 {% block content %}
 
 <section class="gb-page-heading">
     <div class="container">
+
         <p class="gb-eyebrow">Discover Something Beautiful</p>
+
         <h1>
             {% if selected_category %}
                 {{ selected_category.name }}
@@ -17,7 +24,11 @@
                 Our Collections
             {% endif %}
         </h1>
-        <p>Find the perfect finishing touches for your special day.</p>
+
+        <p>
+            Find the perfect finishing touches for your special day.
+        </p>
+
     </div>
 </section>
 
@@ -25,6 +36,7 @@
     <div class="container">
 
         <form method="GET" action="{% url 'shop:product_list' %}" class="gb-search-form mb-4">
+
             <input
                 type="search"
                 name="q"
@@ -32,16 +44,22 @@
                 placeholder="Search bridal accessories..."
                 aria-label="Search products"
             >
+
             <button type="submit" class="btn gb-btn">
-                <i class="bi bi-search"></i> Search
+                <i class="bi bi-search"></i>
+                Search
             </button>
+
         </form>
 
         <div class="gb-category-filters mb-4">
+
             <a
                 href="{% url 'shop:product_list' %}"
                 class="gb-filter {% if not selected_category %}active{% endif %}"
-            >All Products</a>
+            >
+                All Products
+            </a>
 
             {% for category in categories %}
                 <a
@@ -51,6 +69,7 @@
                     {{ category.name }}
                 </a>
             {% endfor %}
+
         </div>
 
         {% if search_query %}
@@ -60,10 +79,18 @@
         {% endif %}
 
         <div class="row g-4">
+
             {% for p in products %}
+
                 <div class="col-6 col-md-4 col-lg-3">
+
                     <div class="gb-card">
-                        <a href="{% url 'shop:product_detail' p.slug %}" class="gb-img">
+
+                        <a
+                            href="{% url 'shop:product_detail' p.slug %}"
+                            class="gb-img"
+                        >
+
                             {% with img=p.images.first %}
                                 {% if img %}
                                     <img src="{{ img.image.url }}" alt="{{ p.name }}">
@@ -73,14 +100,18 @@
                                     </div>
                                 {% endif %}
                             {% endwith %}
+
                         </a>
 
                         <div class="p-3">
+
                             <small>{{ p.category.name }}</small>
+
                             <h6>{{ p.name }}</h6>
 
                             <p class="gb-price">
                                 &#8358;{{ p.price|floatformat:"0g" }}
+
                                 {% if p.old_price %}
                                     <s>&#8358;{{ p.old_price|floatformat:"0g" }}</s>
                                 {% endif %}
@@ -92,19 +123,32 @@
                             >
                                 View Product
                             </a>
+
                         </div>
                     </div>
+
                 </div>
+
             {% empty %}
+
                 <div class="col-12 text-center py-5">
+
                     <i class="bi bi-bag-x fs-1 text-muted"></i>
+
                     <h4 class="mt-3">No products found</h4>
-                    <p class="text-muted">Try another search or category.</p>
+
+                    <p class="text-muted">
+                        Try another search or category.
+                    </p>
+
                     <a href="{% url 'shop:product_list' %}" class="btn gb-btn">
                         View All Products
                     </a>
+
                 </div>
+
             {% endfor %}
+
         </div>
 
     </div>
