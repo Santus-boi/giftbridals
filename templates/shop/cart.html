@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart | Gift Bridals{% endblock %}
+
+{% block content %}
+<section class="gb-page-heading">
+    <div class="container">
+        <p class="gb-eyebrow">Your Selection</p>
+        <h1>Shopping Cart</h1>
+        <p>Review your selected bridal accessories.</p>
+    </div>
+</section>
+
+<section class="gb-section">
+    <div class="container">
+        {% if items %}
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    {% for item in items %}
+                        <div class="gb-cart-item">
+                            <div class="gb-cart-image">
+                                {% with img=item.product.images.first %}
+                                    {% if img %}
+                                        <img src="{{ img.image.url }}" alt="{{ item.product.name }}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+                                        <span class="gb-image-fallback" hidden><i class="bi bi-image"></i></span>
+                                    {% else %}
+                                        <span class="gb-image-fallback"><i class="bi bi-image"></i></span>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+
+                            <div class="gb-cart-info">
+                                <h5>{{ item.product.name }}</h5>
+                                <p class="gb-price mb-2">&#8358;{{ item.product.price|floatformat:"0g" }}</p>
+                                <p class="small text-muted mb-2">Subtotal: &#8358;{{ item.subtotal|floatformat:"0g" }}</p>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <form method="POST" action="{% url 'shop:update_cart' item.product.id %}" class="gb-quantity-form">
+                                        {% csrf_token %}
+                                        <label class="small" for="quantity-{{ item.product.id }}">Qty</label>
+                                        <input id="quantity-{{ item.product.id }}" type="number" name="quantity" min="1" max="99" value="{{ item.quantity }}">
+                                        <button type="submit" class="btn btn-sm gb-update-btn">Update</button>
+                                    </form>
+
+                                    <form method="POST" action="{% url 'shop:remove_from_cart' item.product.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="gb-remove-btn">
+                                            <i class="bi bi-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="gb-cart-summary">
+                        <h4>Order Summary</h4>
+                        <div class="gb-summary-line">
+                            <span>Subtotal</span>
+                            <strong>&#8358;{{ total|floatformat:"0g" }}</strong>
+                        </div>
+                        <div class="gb-summary-line">
+                            <span>Delivery</span>
+                            <span>To be confirmed</span>
+                        </div>
+                        <hr>
+                        <div class="gb-summary-line gb-summary-total">
+                            <span>Total</span>
+                            <strong>&#8358;{{ total|floatformat:"0g" }}</strong>
+                        </div>
+                        <a href="{% url 'shop:product_list' %}" class="btn gb-btn w-100 mt-3">Continue Shopping</a>
+                        <a href="https://wa.me/2348145669915?text=Hello%20Gift%20Bridals%2C%20I%20would%20like%20to%20confirm%20my%20cart%20and%20place%20an%20order." target="_blank" rel="noopener" class="btn gb-whatsapp-checkout w-100 mt-2">
+                            <i class="bi bi-whatsapp"></i> Confirm Order on WhatsApp
+                        </a>
+                        <p class="small text-muted mt-3 mb-0">Delivery charges and final availability will be confirmed with you before payment.</p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="gb-empty-state">
+                <i class="bi bi-bag-x"></i>
+                <h3>Your cart is empty</h3>
+                <p>You haven't added any products yet.</p>
+                <a href="{% url 'shop:product_list' %}" class="btn gb-btn">Explore Collections</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
